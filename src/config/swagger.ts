@@ -185,7 +185,7 @@ const swaggerOptions = {
             email: {
               type: 'string',
               format: 'email',
-              example: 'john@exampleq.com',
+              example: 'john@example.com',
             },
             password: {
               type: 'string',
