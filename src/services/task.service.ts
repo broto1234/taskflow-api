@@ -64,7 +64,6 @@ export const getAllTasks = async (
   return result;
 };
 
-
 export const getTaskById = async (
   id: number,
   userId: number
@@ -225,6 +224,39 @@ export const createTaskAttachment = async (
   });
 
   return attachment;
+};
+
+
+export const getTaskStats = async (userId: number) => {
+  const [totalTasks, statusCounts] = await Promise.all([
+    prisma.task.count({
+      where: { userId },
+    }),
+
+    prisma.task.groupBy({
+      by: ['status'],
+      where: { userId },
+      _count: {
+        status: true,
+      },
+    }),
+  ]);
+
+  const completedTasks =
+    statusCounts.find((item) => item.status === TaskStatus.COMPLETED)?._count.status ?? 0;
+
+  const inProgressTasks =
+    statusCounts.find((item) => item.status === TaskStatus.IN_PROGRESS)?._count.status ?? 0;
+
+  const pendingTasks =
+    statusCounts.find((item) => item.status === TaskStatus.TODO)?._count.status ?? 0;
+
+  return {
+    totalTasks,
+    completedTasks,
+    inProgressTasks,
+    pendingTasks,
+  };
 };
 
 

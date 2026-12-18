@@ -1,5 +1,8 @@
 import { Router } from 'express';
-import { getUsers } from '../controllers/user.controller.js';
+import {
+  getUsers,
+  changeUserRole,
+} from '../controllers/user.controller.js';
 import { authMiddleware } from '../middleware/auth.middleware.js';
 import { requireRole } from '../middleware/role.middleware.js';
 import { UserRole } from '../generated/prisma/client.js';
@@ -38,4 +41,51 @@ const userRouter = Router();
 // Only authenticated admins can reach the controller.
 userRouter.get('/', authMiddleware, requireRole(UserRole.ADMIN), getUsers);
 
+/**
+ * @swagger
+ * /api/users/{id}/role:
+ *   patch:
+ *     summary: Update a user's role
+ *     tags:
+ *       - Users
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *         description: ID of the user to update
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - role
+ *             properties:
+ *               role:
+ *                 type: string
+ *                 enum: [USER, ADMIN]
+ *                 example: ADMIN
+ *     responses:
+ *       200:
+ *         description: User role updated successfully
+ *       400:
+ *         description: Invalid user ID or role, or last administrator protection
+ *       401:
+ *         description: Authentication required
+ *       403:
+ *         description: Administrator access required
+ *       404:
+ *         description: User not found
+ */
+userRouter.patch(
+  '/:id/role',
+  authMiddleware,
+  requireRole(UserRole.ADMIN),
+  changeUserRole
+);
 export default userRouter;

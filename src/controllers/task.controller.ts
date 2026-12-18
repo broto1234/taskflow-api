@@ -2,6 +2,7 @@ import { Request, Response } from 'express';
 import {
   getAllTasks,
   getTaskById,
+  getTaskStats,
   createTask,
   updateTask,
   deleteTask,
@@ -78,6 +79,22 @@ export const addTask = async (
   });
   
   res.status(201).json({
+    success: true,
+    data,
+  });
+};
+
+
+// GET /api/tasks/stats
+export const getTaskStatistics = async (
+  req: Request,
+  res: Response
+): Promise<void> => {
+  const userId = req.userId!;
+
+  const data = await getTaskStats(userId);
+
+  res.status(200).json({
     success: true,
     data,
   });

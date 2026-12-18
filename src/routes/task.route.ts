@@ -1,8 +1,8 @@
 import { Router } from 'express';
-
 import {
   getTasks,
   getTask,
+  getTaskStatistics,
   addTask,
   editTask,
   removeTask,
@@ -15,6 +15,28 @@ import { validate } from '../middleware/validate.middleware.js';
 import { taskQuerySchema } from '../schemas/pagination.schema.js';
 
 const taskRouter = Router();
+
+
+/**
+ * @swagger
+ * /api/tasks/stats:
+ *   get:
+ *     summary: Get current user's task statistics
+ *     tags:
+ *       - Tasks
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Task statistics retrieved successfully
+ *       401:
+ *         description: Authentication required
+ */
+// GET /api/tasks/stats - private route
+taskRouter.get('/stats', authMiddleware, getTaskStatistics);
+
+// GET /api/tasks/stats - private route
+taskRouter.get('/stats', authMiddleware, getTaskStatistics);
 
 /**
  * @swagger
