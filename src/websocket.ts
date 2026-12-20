@@ -9,7 +9,6 @@ type AuthenticatedWebSocket = WebSocket & {
   userId?: number;
 };
 
-
 export function broadcast(
     wss: WebSocketServer,
     event: WebSocketEvent,
@@ -86,18 +85,6 @@ export function createWebSocketServer(server: Server) {
           data: {
             message: 'Welcome to TaskFlow!',
           },
-        });
-
-        // Only listen for normal messages after authentication.
-        socket.on('message', (message) => {
-          console.log('Client says:', message.toString());
-
-          broadcast(wss, {
-            type: 'message',
-            data: {
-              message: message.toString(),
-            },
-          });
         });
       } catch {
         clearTimeout(authTimeout);
